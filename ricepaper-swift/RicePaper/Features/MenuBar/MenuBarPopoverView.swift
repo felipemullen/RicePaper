@@ -80,11 +80,13 @@ struct MenuBarPopoverView: View {
                         positionPreview.disabled(!model.ready)
                     }
                     row("Primary Text Size") {
-                        Slider(value: textBinding(\.primaryScale), in: 0.5...1)
+                        Slider(value: Binding(get: { model.effectiveText.primaryScale },
+                            set: { model.setTextScale(\.primaryScale, value: $0) }), in: 0.5...1)
                             .accessibilityLabel("Primary text size").disabled(!model.ready)
                     }
                     row("Secondary Text Size") {
-                        Slider(value: textBinding(\.secondaryScale), in: 0.5...1)
+                        Slider(value: Binding(get: { model.effectiveText.secondaryScale },
+                            set: { model.setTextScale(\.secondaryScale, value: $0) }), in: 0.5...1)
                             .accessibilityLabel("Secondary text size").disabled(!model.ready)
                     }
                     row("Text Style") {
@@ -151,7 +153,7 @@ struct MenuBarPopoverView: View {
     private var positionPreview: some View {
         VStack(alignment: .leading, spacing: 6) {
             ZStack {
-                VocabularyPreview(entry: model.entry, preferences: model.state.text)
+                VocabularyPreview(entry: model.entry, preferences: model.effectiveText)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 VStack(spacing: 0) {

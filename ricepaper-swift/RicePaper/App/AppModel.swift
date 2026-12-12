@@ -10,6 +10,10 @@ final class AppModel: ObservableObject {
     @Published var error: String?
     @Published private(set) var linking = false
     @Published private(set) var linkStatus: String?
+    @Published private(set) var draftText: TextPreferences?
+    @Published private(set) var savingText = false
+    private var textSaveTask: Task<Void, Never>?
+    var effectiveText: TextPreferences { draftText ?? state.text }
     private var monitoringTask: Task<Void, Never>?
     private var linkGeneration = UUID()
     @Published private(set) var lookupStatus = "Waiting for vocabulary…"
@@ -89,16 +93,19 @@ final class AppModel: ObservableObject {
     }
     var applicationPreferences: ApplicationPreferences { state.applicationPreferences ?? ApplicationPreferences() }
     var onlineLookupEnabled: Bool { state.onlineLookupEnabled ?? true }
-    var ready: Bool { !loading && !readOnly }
+    var ready: Bool { !loading && !readOnly && !savingText }
 
     // Save first, publish second. A failed write never advances the visible word or preferences.
     @discardableResult func update(_ mutation: (inout AppState) -> Void) -> Bool {
         guard ready else { return false }
         var next = state
+        next.text = effectiveText
         mutation(&next)
         do {
             try store.save(next)
             state = next
+            draftText = nil
+            textSaveTask?.cancel()
             error = nil
             refreshLookup()
             didChange?()
@@ -107,6 +114,49 @@ final class AppModel: ObservableObject {
             self.error = "Unable to save changes: \(error.localizedDescription)"
             return false
         }
+    }
+
+    // Keep dragging responsive; persist one settled value on a background executor.
+    func setTextScale(_ path: WritableKeyPath<TextPreferences, Double>, value: Double) {
+        guard ready else { return }
+        var text = effectiveText
+        text[keyPath: path] = value
+        draftText = text
+        didChange?()
+        textSaveTask?.cancel()
+        textSaveTask = Task { @MainActor [weak self] in
+            do { try await Task.sleep(nanoseconds: 250_000_000) }
+            catch { return }
+            self?.commitTextDraft()
+        }
+    }
+
+    private func commitTextDraft() {
+        guard ready, let text = draftText else { return }
+        var next = state
+        next.text = text
+        let snapshot = next
+        let store = store
+        savingText = true
+        Task { @MainActor in
+            defer { savingText = false }
+            do {
+                try await Task.detached(priority: .userInitiated) { try store.save(snapshot) }.value
+                state = snapshot
+                error = nil
+            } catch {
+                self.error = "Unable to save changes: \(error.localizedDescription)"
+            }
+            draftText = nil
+            didChange?()
+        }
+    }
+
+    // Do not terminate during a write; flush any debounce still waiting to run.
+    func prepareToTerminate() -> Bool {
+        guard !savingText else { return false }
+        if draftText != nil { return update { _ in } }
+        return true
     }
 
     func selectList(_ id: String) {
@@ -221,11 +271,20 @@ final class AppModel: ObservableObject {
         let generation = linkGeneration
         monitoringTask = Task { @MainActor [weak self] in
             var stabilizer = WordListStabilizer()
+            var stableStamp: LinkedListAccess.Stamp?
             while !Task.isCancelled {
-                let result = await Task.detached(priority: .utility) {
-                    Result { try LinkedListAccess.read(link) }
+                let stamp = stableStamp
+                let read = await Task.detached(priority: .utility) {
+                    Result { try LinkedListAccess.readIfChanged(link, since: stamp) }
                 }.value
                 guard !Task.isCancelled, let self = self, self.linkGeneration == generation else { return }
+                if case .success((_, nil)) = read {
+                    do { try await Task.sleep(nanoseconds: 1_000_000_000) }
+                    catch { return }
+                    continue
+                }
+                let result = read.map { $0.1 ?? [] }
+                if case .failure = read { stableStamp = nil }
                 switch result {
                 case .failure(let error):
                     self.linkStatus = "\(error.localizedDescription) Last valid words remain available. Use Relink File if access needs renewal."
@@ -239,8 +298,14 @@ final class AppModel: ObservableObject {
                             value.customList?.words = words
                             value.progress[LinkedWordList.listID] = WordSelection.current(words: words,
                                 excluded: Set(value.excluded), saved: saved)
-                        }) { self.linkStatus = "Linked file is up to date." }
-                    } else { self.linkStatus = "Linked file is up to date." }
+                        }) {
+                            self.linkStatus = "Linked file is up to date."
+                            if case .success(let value) = read { stableStamp = value.0 }
+                        }
+                    } else {
+                        self.linkStatus = "Linked file is up to date."
+                        if case .success(let value) = read { stableStamp = value.0 }
+                    }
                 }
                 do { try await Task.sleep(nanoseconds: 1_000_000_000) }
                 catch { return }

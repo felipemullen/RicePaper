@@ -15,6 +15,39 @@ enum LinkedListAccess {
         return try WordListParser.read(link.url)
     }
 
+    struct Stamp: Equatable {
+        var size: UInt64
+        var modified: Date?
+        var created: Date?
+        var inode: UInt64
+        var device: UInt64
+    }
+
+    // Check the path's identity as well as its date, since editors replace files atomically.
+    static func readIfChanged(_ link: LinkedWordList, since previous: Stamp?) throws -> (Stamp, [String]?) {
+        var stale = false
+        let directory = try URL(resolvingBookmarkData: link.directoryBookmark,
+            options: [.withSecurityScope, .withoutUI], relativeTo: nil, bookmarkDataIsStale: &stale)
+        guard !stale, directory.standardizedFileURL == link.url.deletingLastPathComponent().standardizedFileURL else {
+            throw WordListFileError.needsRelink
+        }
+        let scoped = directory.startAccessingSecurityScopedResource()
+        defer { if scoped { directory.stopAccessingSecurityScopedResource() } }
+        func stamp() throws -> Stamp {
+            let attributes = try FileManager.default.attributesOfItem(atPath: link.url.path)
+            return Stamp(size: (attributes[.size] as? NSNumber)?.uint64Value ?? 0,
+                modified: attributes[.modificationDate] as? Date,
+                created: attributes[.creationDate] as? Date,
+                inode: (attributes[.systemFileNumber] as? NSNumber)?.uint64Value ?? 0,
+                device: (attributes[.systemNumber] as? NSNumber)?.uint64Value ?? 0)
+        }
+        let before = try stamp()
+        if before == previous { return (before, nil) }
+        let words = try WordListParser.read(link.url)
+        guard before == (try stamp()) else { throw WordListFileError.invalidContent }
+        return (before, words)
+    }
+
     @MainActor static func choose(previous: LinkedWordList?) throws -> LinkedWordList? {
         let panel = NSOpenPanel()
         panel.title = previous == nil ? "Link Custom Word List" : "Relink Custom Word List"

@@ -184,7 +184,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             let content = OverlayContentView(frame: NSRect(origin: .zero, size: screen.frame.size))
             content.setAccessibilityElement(false)
             content.entry = model.entry
-            content.preferences = model.state.text
+            content.preferences = model.effectiveText
             content.safeBounds = NSRect(x: screen.visibleFrame.minX - screen.frame.minX,
                 y: screen.frame.maxY - screen.visibleFrame.maxY,
                 width: screen.visibleFrame.width, height: screen.visibleFrame.height)
@@ -198,7 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         for window in windows {
             guard let view = window.contentView as? OverlayContentView else { continue }
             view.entry = model.entry
-            view.preferences = model.state.text
+            view.preferences = model.effectiveText
             view.needsDisplay = true
         }
     }
@@ -249,7 +249,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard !imageFolder.busy else { return .terminateCancel }
+        guard !imageFolder.busy, model.prepareToTerminate() else { return .terminateCancel }
         guard wallpaper.hasRecovery else { return .terminateNow }
         if wallpaper.restore() { return .terminateNow }
         let alert = NSAlert()

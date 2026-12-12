@@ -44,6 +44,7 @@ enum ImageFolderError: LocalizedError {
 struct ImageFileStamp: Equatable {
     var size: Int
     var modified: Date?
+    var identity: String? = nil
 }
 
 struct ImageFolderSnapshot {
@@ -75,7 +76,7 @@ enum ImageFolderReader {
         }
         var enumerationError: Error?
         guard let enumerator = FileManager.default.enumerator(at: directory,
-            includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey],
+            includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey, .fileResourceIdentifierKey],
             options: [.skipsSubdirectoryDescendants, .skipsHiddenFiles],
             errorHandler: { _, error in enumerationError = error; return false }) else { throw ImageFolderError.unavailable }
         var images: [URL] = []
@@ -86,22 +87,17 @@ enum ImageFolderReader {
             count += 1
             guard count <= 10_000 else { throw ImageFolderError.tooManyFiles }
             guard extensions.contains(url.pathExtension.lowercased()) else { continue }
-            guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey]),
+            guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey, .fileResourceIdentifierKey]),
                   values.isRegularFile == true, values.isSymbolicLink != true,
                   (values.fileSize ?? Int.max) <= 100 * 1024 * 1024 else { skipped += 1; continue }
-            let stamp = ImageFileStamp(size: values.fileSize ?? 0, modified: values.contentModificationDate)
+            let stamp = ImageFileStamp(size: values.fileSize ?? 0, modified: values.contentModificationDate,
+                identity: values.fileResourceIdentifier.map { String(describing: $0) })
             if previous?.cache[url] == stamp {
                 images.append(url)
                 cache[url] = stamp
                 continue
             }
-            guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
-                  let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-                  let width = properties[kCGImagePropertyPixelWidth] as? Int,
-                  let height = properties[kCGImagePropertyPixelHeight] as? Int,
-                  width > 0, height > 0, width <= 100_000_000 / height,
-                  CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true,
-                      kCGImageSourceThumbnailMaxPixelSize: 1, kCGImageSourceShouldCache: false] as CFDictionary) != nil else {
+            guard isReadableImage(url) else {
                 skipped += 1
                 continue
             }
@@ -110,6 +106,21 @@ enum ImageFolderReader {
         }
         if let enumerationError = enumerationError { throw enumerationError }
         return ImageFolderSnapshot(images: ordered(images), skipped: skipped, cache: cache)
+    }
+
+    // Decode only a tiny thumbnail, including when checking the selected image afresh.
+    static func isReadableImage(_ url: URL) -> Bool {
+        guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]),
+              values.isRegularFile == true, values.isSymbolicLink != true,
+              (values.fileSize ?? Int.max) <= 100 * 1024 * 1024 else { return false }
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
+                  let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+                  let width = properties[kCGImagePropertyPixelWidth] as? Int,
+                  let height = properties[kCGImagePropertyPixelHeight] as? Int,
+                  width > 0, height > 0, width <= 100_000_000 / height,
+                  CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                      kCGImageSourceThumbnailMaxPixelSize: 1, kCGImageSourceShouldCache: false] as CFDictionary) != nil else { return false }
+        return true
     }
 
     static func resolve(_ link: LinkedImageFolder) throws -> URL {

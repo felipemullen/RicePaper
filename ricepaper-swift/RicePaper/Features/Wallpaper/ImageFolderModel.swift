@@ -20,6 +20,7 @@ final class ImageFolderModel: ObservableObject {
     private var sessionFilename: String?
     private var scanTask: Task<Void, Never>?
     private var generation = UUID()
+    private var lastSnapshot: ImageFolderSnapshot?
     var didChange: (() -> Void)?
 
     init(wallpaper: WallpaperService, clock: @escaping () -> Date = Date.init) {
@@ -98,30 +99,33 @@ final class ImageFolderModel: ObservableObject {
         scanTask?.cancel()
         generation = UUID()
         images = []
+        lastSnapshot = nil
         guard let link = state.folder, !readOnly else { return }
         let id = generation
         folderStatus = "Checking image folder…"
         scanTask = Task { @MainActor [weak self] in
-            var previous: ImageFolderSnapshot?
             while !Task.isCancelled {
-                let cache = previous
+                guard let owner = self else { return }
+                let cache = owner.lastSnapshot
                 let result = await Task.detached(priority: .utility) {
                     Result { try ImageFolderReader.read(link, previous: cache) }
                 }.value
                 guard !Task.isCancelled, let self = self, self.generation == id else { return }
                 switch result {
                 case .success(let snapshot):
-                    previous = snapshot
-                    self.images = snapshot.images
+                    self.lastSnapshot = snapshot
+                    if self.images != snapshot.images { self.images = snapshot.images }
                     self.folderStatus = snapshot.images.isEmpty ? ImageFolderError.empty.localizedDescription :
                         "\(snapshot.images.count) images · \(snapshot.skipped) unreadable/unsupported image files skipped"
                 case .failure(let failure):
-                    previous = nil
+                    self.lastSnapshot = nil
                     self.images = []
                     self.folderStatus = "\(failure.localizedDescription) Relink or restore access; current wallpaper is retained."
                 }
                 self.didChange?()
-                do { try await Task.sleep(nanoseconds: 3_000_000_000) }
+                // Discovery fallback for external edits, including edits while wallpapers are off.
+                let interval: UInt64 = self.enabled ? 30_000_000_000 : 120_000_000_000
+                do { try await Task.sleep(nanoseconds: interval) }
                 catch { return }
             }
         }
@@ -163,19 +167,24 @@ final class ImageFolderModel: ObservableObject {
                 if operationID == id { busy = false; didChange?() }
             }
             do {
-                // Fresh validation before every manual change, even if the monitor has cached metadata.
-                let snapshot = try await Task.detached(priority: .userInitiated) {
-                    try ImageFolderReader.read(link)
+                let cache = lastSnapshot
+                let filename = starting ? state.currentFilename : (sessionFilename ?? state.currentFilename)
+                let (snapshot, image) = try await Task.detached(priority: .userInitiated) {
+                    let directory = try ImageFolderReader.resolve(link)
+                    let scoped = directory.startAccessingSecurityScopedResource()
+                    defer { if scoped { directory.stopAccessingSecurityScopedResource() } }
+                    let snapshot = try ImageFolderReader.scan(directory, previous: cache)
+                    guard let first = snapshot.images.first else { throw ImageFolderError.empty }
+                    let image = starting
+                        ? (snapshot.images.first(where: { $0.lastPathComponent == filename }) ?? first)
+                        : (ImageFolderReader.next(in: snapshot.images, currentFilename: filename) ?? first)
+                    guard ImageFolderReader.isReadableImage(image) else { throw ImageFolderError.empty }
+                    return (snapshot, image)
                 }.value
                 guard !Task.isCancelled, operationID == id,
                       !scheduled || (scheduleRevision == revision && enabled && schedule.enabled) else { return }
-                guard let first = snapshot.images.first else { throw ImageFolderError.empty }
-                let image: URL
-                if starting {
-                    image = snapshot.images.first(where: { $0.lastPathComponent == state.currentFilename }) ?? first
-                } else {
-                    image = ImageFolderReader.next(in: snapshot.images, currentFilename: sessionFilename ?? state.currentFilename) ?? first
-                }
+                lastSnapshot = snapshot
+                if images != snapshot.images { images = snapshot.images }
                 let directory = try ImageFolderReader.resolve(link)
                 let scope = directory.startAccessingSecurityScopedResource()
                 defer { if scope { directory.stopAccessingSecurityScopedResource() } }
