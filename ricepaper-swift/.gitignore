@@ -1,0 +1,16 @@
+# Local build and editor state
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+__pycache__/
+*.pyc
+
+# Local publishing/build outputs
+build/
+dist/
+*.app/
+*.xcarchive/
+*.xcresult/
+*.dSYM/

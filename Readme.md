@@ -8,6 +8,12 @@ Interactive wallpaper scheduler and Word-of-The-Day assistant for japanese langu
 
 Rice Paper is a productivity tool to help you learn Japanese vocabulary by incorporating new words into your desktop wallpaper. With Rice Paper, you can choose a list of words and see your desktop update and rotate through images with ease!
 
+### [UPDATE] December 2026
+
+The original Xamarin code has been ported to Swift and now lives in [`ricepaper-swift`](ricepaper-swift/). See its [README](ricepaper-swift/readme.md) for setup and development instructions.
+
+The `RicePaper` original code is contained the legacy Xamarin app.
+
 ### [UPDATE] January 2023
 
 > The original code is now open source.

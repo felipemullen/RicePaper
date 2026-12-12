@@ -1,0 +1,28 @@
+{
+  "listCounts": {
+    "Core6K": 5897,
+    "HeisigRTK": 2200,
+    "JLPTN1": 132,
+    "JLPTN2": 849,
+    "JLPTN3": 1209,
+    "JLPTN4": 512,
+    "JLPTN5": 528,
+    "MostFrequent100": 99,
+    "MostFrequent1000": 991
+  },
+  "policy": "UTF-8 BOM removed; CSV parsed with quoting; six nonempty fields required; duplicate headwords rejected; list blanks/duplicates removed preserving order.",
+  "source": "User-authored legacy RicePaper.Lib/Content",
+  "sourceSHA256": {
+    "Data/Content/Source/WordLists/Core6K.list": "82659751134e78909604d6f6ae28cdf11b2ac43cc97edc39ac41292f771a2d81",
+    "Data/Content/Source/WordLists/HeisigRTK.list": "4407c9ea243a0726906c7f200d462833a88ba8f121946734a5b65e56dfba9922",
+    "Data/Content/Source/WordLists/JLPTN1.list": "3e3b1827a8da165ae8815816963af2c5ac17b3b369dd70e045c7da5577c65751",
+    "Data/Content/Source/WordLists/JLPTN2.list": "6199f25d6ce9fb098e8e743c857e9ecd65eb015328a3ea2b600fe3b4fe424e2f",
+    "Data/Content/Source/WordLists/JLPTN3.list": "ca67d0e29c8655b64e5eceaaac82f101c18c01b97a23e4070f81879f4d6b2950",
+    "Data/Content/Source/WordLists/JLPTN4.list": "15d547d3497925e3e0b61711ec6e6f92556da0e6562d79b5d6360f1b598f9e07",
+    "Data/Content/Source/WordLists/JLPTN5.list": "ab620617542609cc433db6ccf9d27e55af032e90ef1d97df31d29688b5589b1a",
+    "Data/Content/Source/WordLists/MostFrequent100.list": "572a5377065e4cc01b00a3b04980fef872e90ad928bfb52008ae379e55ef36c9",
+    "Data/Content/Source/WordLists/MostFrequent1000.list": "d1b18e9cb7a57bfef575f845b3b6d003d18bfae8fb355658c66692081f917fe0",
+    "Data/Content/Source/core6k.csv": "13e9b40447bc5472e2c32c0bb300f8db483401c6359275dade0aec7bd1a65a4f"
+  },
+  "vocabularyRecords": 5897
+}

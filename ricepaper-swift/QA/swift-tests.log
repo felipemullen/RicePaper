@@ -1,0 +1,157 @@
+[0/1] Planning build
+Building for debugging...
+[0/4] Write sources
+[2/4] Write swift-version--58304C5D6DBC2206.txt
+[4/6] Emitting module WallpaperJournal
+[5/6] Compiling WallpaperJournal JMdictConverter.swift
+[6/9] Emitting module WallpaperJournalTests
+[7/9] Compiling WallpaperJournalTests DictionaryTransportTests.swift
+[8/9] Compiling WallpaperJournalTests OfflineDictionaryTests.swift
+[8/10] Write Objects.LinkFileList
+[9/10] Linking WallpaperJournalPackageTests
+Build complete! (1.33s)
+Test Suite 'All tests' started at 2026-12-11 18:12:23.398.
+Test Suite 'WallpaperJournalPackageTests.xctest' started at 2026-12-11 18:12:23.399.
+Test Suite 'AppStateTests' started at 2026-12-11 18:12:23.399.
+Test Case '-[WallpaperJournalTests.AppStateTests testActualBundledArtifactDecodesAndHasUsableLists]' started.
+Test Case '-[WallpaperJournalTests.AppStateTests testActualBundledArtifactDecodesAndHasUsableLists]' passed (0.020 seconds).
+Test Case '-[WallpaperJournalTests.AppStateTests testBundledContentIsValidatedAndRawFallbackRetainsWord]' started.
+Test Case '-[WallpaperJournalTests.AppStateTests testBundledContentIsValidatedAndRawFallbackRetainsWord]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.AppStateTests testFreshDefaultsAndFirstWord]' started.
+Test Case '-[WallpaperJournalTests.AppStateTests testFreshDefaultsAndFirstWord]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.AppStateTests testOrderedWrapAndExcludedCurrent]' started.
+Test Case '-[WallpaperJournalTests.AppStateTests testOrderedWrapAndExcludedCurrent]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.AppStateTests testRandomAvoidsRepeatAndHandlesSingleEligibleWord]' started.
+Test Case '-[WallpaperJournalTests.AppStateTests testRandomAvoidsRepeatAndHandlesSingleEligibleWord]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.AppStateTests testStateRoundTripAndInvalidStatePreservesSavedData]' started.
+Test Case '-[WallpaperJournalTests.AppStateTests testStateRoundTripAndInvalidStatePreservesSavedData]' passed (0.002 seconds).
+Test Suite 'AppStateTests' passed at 2026-12-11 18:12:23.421.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.022 (0.022) seconds
+Test Suite 'ApplicationPreferencesTests' started at 2026-12-11 18:12:23.421.
+Test Case '-[WallpaperJournalTests.ApplicationPreferencesTests testDefaultsHideDockAndRequestLoginOnce]' started.
+Test Case '-[WallpaperJournalTests.ApplicationPreferencesTests testDefaultsHideDockAndRequestLoginOnce]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.ApplicationPreferencesTests testPreferencesPersistAndOlderStateWithoutFieldStillDecodes]' started.
+Test Case '-[WallpaperJournalTests.ApplicationPreferencesTests testPreferencesPersistAndOlderStateWithoutFieldStillDecodes]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.ApplicationPreferencesTests testSystemDisableOrRejectionNeverTriggersAutomaticReregistration]' started.
+Test Case '-[WallpaperJournalTests.ApplicationPreferencesTests testSystemDisableOrRejectionNeverTriggersAutomaticReregistration]' passed (0.000 seconds).
+Test Suite 'ApplicationPreferencesTests' passed at 2026-12-11 18:12:23.422.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'DictionaryLookupTests' started at 2026-12-11 18:12:23.422.
+Test Case '-[WallpaperJournalTests.DictionaryLookupTests testCacheBoundsAndNegativeExpiry]' started.
+Test Case '-[WallpaperJournalTests.DictionaryLookupTests testCacheBoundsAndNegativeExpiry]' passed (0.023 seconds).
+Test Case '-[WallpaperJournalTests.DictionaryLookupTests testCacheRoundTripAndLocalRomajiConventions]' started.
+Test Case '-[WallpaperJournalTests.DictionaryLookupTests testCacheRoundTripAndLocalRomajiConventions]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.DictionaryLookupTests testExactMatchNeverAdoptsSubstringOrChangesOriginalText]' started.
+Test Case '-[WallpaperJournalTests.DictionaryLookupTests testExactMatchNeverAdoptsSubstringOrChangesOriginalText]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.DictionaryLookupTests testRestrictionsAndNonDictionaryDefinitionsAreExcluded]' started.
+Test Case '-[WallpaperJournalTests.DictionaryLookupTests testRestrictionsAndNonDictionaryDefinitionsAreExcluded]' passed (0.000 seconds).
+Test Suite 'DictionaryLookupTests' passed at 2026-12-11 18:12:23.445.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+Test Suite 'DictionaryTransportTests' started at 2026-12-11 18:12:23.445.
+Test Case '-[WallpaperJournalTests.DictionaryTransportTests testCancelledJSONRequestCompletesInsteadOfHanging]' started.
+Test Case '-[WallpaperJournalTests.DictionaryTransportTests testCancelledJSONRequestCompletesInsteadOfHanging]' passed (0.004 seconds).
+Test Case '-[WallpaperJournalTests.DictionaryTransportTests testCompleteByteCountStillRequiresXMLValidation]' started.
+Test Case '-[WallpaperJournalTests.DictionaryTransportTests testCompleteByteCountStillRequiresXMLValidation]' passed (0.020 seconds).
+Test Case '-[WallpaperJournalTests.DictionaryTransportTests testFailedOrTruncatedDownloadDoesNotProduceCandidateFile]' started.
+Test Case '-[WallpaperJournalTests.DictionaryTransportTests testFailedOrTruncatedDownloadDoesNotProduceCandidateFile]' passed (0.002 seconds).
+Test Case '-[WallpaperJournalTests.DictionaryTransportTests testJSONTransportAcceptsJSONAndRejectsHTTPMimeAndLengthFailures]' started.
+Test Case '-[WallpaperJournalTests.DictionaryTransportTests testJSONTransportAcceptsJSONAndRejectsHTTPMimeAndLengthFailures]' passed (0.001 seconds).
+Test Suite 'DictionaryTransportTests' passed at 2026-12-11 18:12:23.472.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.026 (0.026) seconds
+Test Suite 'ImageFolderTests' started at 2026-12-11 18:12:23.472.
+Test Case '-[WallpaperJournalTests.ImageFolderTests testAdvancesAndRetriesPreserveFirstOriginalAndCrashOwnership]' started.
+Test Case '-[WallpaperJournalTests.ImageFolderTests testAdvancesAndRetriesPreserveFirstOriginalAndCrashOwnership]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.ImageFolderTests testFolderPersistenceAndUnsupportedSchemaRetention]' started.
+Test Case '-[WallpaperJournalTests.ImageFolderTests testFolderPersistenceAndUnsupportedSchemaRetention]' passed (0.001 seconds).
+Test Case '-[WallpaperJournalTests.ImageFolderTests testFolderSkipsNestedHiddenSymlinkAndCorruptFilesAndReflectsDeletion]' started.
+Test Case '-[WallpaperJournalTests.ImageFolderTests testFolderSkipsNestedHiddenSymlinkAndCorruptFilesAndReflectsDeletion]' passed (0.004 seconds).
+Test Case '-[WallpaperJournalTests.ImageFolderTests testStableNumericOrderWrapAndMissingCurrent]' started.
+Test Case '-[WallpaperJournalTests.ImageFolderTests testStableNumericOrderWrapAndMissingCurrent]' passed (0.000 seconds).
+Test Suite 'ImageFolderTests' passed at 2026-12-11 18:12:23.477.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'LinkedWordListTests' started at 2026-12-11 18:12:23.477.
+Test Case '-[WallpaperJournalTests.LinkedWordListTests testAtomicReplacementDeletionInvalidEditsAndRecoveryAtLinkedPath]' started.
+Test Case '-[WallpaperJournalTests.LinkedWordListTests testAtomicReplacementDeletionInvalidEditsAndRecoveryAtLinkedPath]' passed (0.001 seconds).
+Test Case '-[WallpaperJournalTests.LinkedWordListTests testOldStateLoadsAndLinkedSnapshotSurvivesRelaunch]' started.
+Test Case '-[WallpaperJournalTests.LinkedWordListTests testOldStateLoadsAndLinkedSnapshotSurvivesRelaunch]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.LinkedWordListTests testRejectsEmptyInvalidEncodingControlCharactersAndOversize]' started.
+Test Case '-[WallpaperJournalTests.LinkedWordListTests testRejectsEmptyInvalidEncodingControlCharactersAndOversize]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.LinkedWordListTests testStabilityRequiresConsecutiveValidReadsAndResetsAfterFailure]' started.
+Test Case '-[WallpaperJournalTests.LinkedWordListTests testStabilityRequiresConsecutiveValidReadsAndResetsAfterFailure]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.LinkedWordListTests testUTF8BOMLineEndingsBlanksDuplicatesAndNoFinalNewline]' started.
+Test Case '-[WallpaperJournalTests.LinkedWordListTests testUTF8BOMLineEndingsBlanksDuplicatesAndNoFinalNewline]' passed (0.000 seconds).
+Test Suite 'LinkedWordListTests' passed at 2026-12-11 18:12:23.479.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'OfflineDictionaryStorageTests' started at 2026-12-11 18:12:23.479.
+Test Case '-[WallpaperJournalTests.OfflineDictionaryStorageTests testCancellationAtomicReplacementOldReadersAndRemoval]' started.
+Test Case '-[WallpaperJournalTests.OfflineDictionaryStorageTests testCancellationAtomicReplacementOldReadersAndRemoval]' passed (0.001 seconds).
+Test Case '-[WallpaperJournalTests.OfflineDictionaryStorageTests testDiskExhaustionAndInvalidReplacementPreserveOldInstallation]' started.
+Test Case '-[WallpaperJournalTests.OfflineDictionaryStorageTests testDiskExhaustionAndInvalidReplacementPreserveOldInstallation]' passed (0.001 seconds).
+Test Suite 'OfflineDictionaryStorageTests' passed at 2026-12-11 18:12:23.481.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'OfflineDictionaryTests' started at 2026-12-11 18:12:23.481.
+Test Case '-[WallpaperJournalTests.OfflineDictionaryTests testCancellationDuringIndexingAndSQLiteFullLeaveNoCandidate]' started.
+Test Case '-[WallpaperJournalTests.OfflineDictionaryTests testCancellationDuringIndexingAndSQLiteFullLeaveNoCandidate]' passed (0.064 seconds).
+Test Case '-[WallpaperJournalTests.OfflineDictionaryTests testIncompleteSourceAndCancellationCannotProduceInstalledDatabase]' started.
+Test Case '-[WallpaperJournalTests.OfflineDictionaryTests testIncompleteSourceAndCancellationCannotProduceInstalledDatabase]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.OfflineDictionaryTests testNoKanjiReadingNeverAppliesWrittenSense]' started.
+Test Case '-[WallpaperJournalTests.OfflineDictionaryTests testNoKanjiReadingNeverAppliesWrittenSense]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.OfflineDictionaryTests testReadingAndSenseRestrictionsAndRawInput]' started.
+Test Case '-[WallpaperJournalTests.OfflineDictionaryTests testReadingAndSenseRestrictionsAndRawInput]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.OfflineDictionaryTests testUnknownDatabaseSchemaRejected]' started.
+Test Case '-[WallpaperJournalTests.OfflineDictionaryTests testUnknownDatabaseSchemaRejected]' passed (0.001 seconds).
+Test Suite 'OfflineDictionaryTests' passed at 2026-12-11 18:12:23.546.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.065 (0.065) seconds
+Test Suite 'StreamScheduleTests' started at 2026-12-11 18:12:23.546.
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testDailyDefaultAndExactBoundary]' started.
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testDailyDefaultAndExactBoundary]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testDisabledAndInvalidSchedules]' started.
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testDisabledAndInvalidSchedules]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testManualNextOnlyResetsItsStream]' started.
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testManualNextOnlyResetsItsStream]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testMissedIntervalsAdvanceOnceAndResetFromNow]' started.
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testMissedIntervalsAdvanceOnceAndResetFromNow]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testRetryGateDoesNotConsumeDueOrRetryEveryTick]' started.
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testRetryGateDoesNotConsumeDueOrRetryEveryTick]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testSchedulesPersistWithProgressAndOlderStateRemainsCompatible]' started.
+Test Case '-[WallpaperJournalTests.StreamScheduleTests testSchedulesPersistWithProgressAndOlderStateRemainsCompatible]' passed (0.001 seconds).
+Test Suite 'StreamScheduleTests' passed at 2026-12-11 18:12:23.547.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'TextLayoutTests' started at 2026-12-11 18:12:23.548.
+Test Case '-[WallpaperJournalTests.TextLayoutTests testEveryAnchorAndLongTextKeepAllEnabledFieldsWithinBounds]' started.
+Test Case '-[WallpaperJournalTests.TextLayoutTests testEveryAnchorAndLongTextKeepAllEnabledFieldsWithinBounds]' passed (0.250 seconds).
+Test Case '-[WallpaperJournalTests.TextLayoutTests testHiddenContentAndMissingEntryAreBlank]' started.
+Test Case '-[WallpaperJournalTests.TextLayoutTests testHiddenContentAndMissingEntryAreBlank]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.TextLayoutTests testShortTextUsesIntrinsicWidthForRightAnchor]' started.
+Test Case '-[WallpaperJournalTests.TextLayoutTests testShortTextUsesIntrinsicWidthForRightAnchor]' passed (0.000 seconds).
+Test Suite 'TextLayoutTests' passed at 2026-12-11 18:12:23.798.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.250 (0.250) seconds
+Test Suite 'VocabularyRepositoryTests' started at 2026-12-11 18:12:23.798.
+Test Case '-[WallpaperJournalTests.VocabularyRepositoryTests testCacheClearDuringRequestCannotResurrectDiskCache]' started.
+Test Case '-[WallpaperJournalTests.VocabularyRepositoryTests testCacheClearDuringRequestCannotResurrectDiskCache]' passed (0.000 seconds).
+Test Case '-[WallpaperJournalTests.VocabularyRepositoryTests testCacheSurvivesRepositoryRelaunchWithoutProviderCalls]' started.
+Test Case '-[WallpaperJournalTests.VocabularyRepositoryTests testCacheSurvivesRepositoryRelaunchWithoutProviderCalls]' passed (0.001 seconds).
+Test Case '-[WallpaperJournalTests.VocabularyRepositoryTests testCorruptInstalledDatabaseFailsClosedAndOversizeResponseIsRejected]' started.
+Test Case '-[WallpaperJournalTests.VocabularyRepositoryTests testCorruptInstalledDatabaseFailsClosedAndOversizeResponseIsRejected]' passed (0.001 seconds).
+Test Case '-[WallpaperJournalTests.VocabularyRepositoryTests testOfflineMissNeverInvokesProviderOrOnlineCache]' started.
+Test Case '-[WallpaperJournalTests.VocabularyRepositoryTests testOfflineMissNeverInvokesProviderOrOnlineCache]' passed (0.002 seconds).
+Test Suite 'VocabularyRepositoryTests' passed at 2026-12-11 18:12:23.802.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'WallpaperJournalTests' started at 2026-12-11 18:12:23.802.
+Test Case '-[WallpaperJournalTests.WallpaperJournalTests testCorruptAndFutureJournalsAreNotSilentlyReplaced]' started.
+Test Case '-[WallpaperJournalTests.WallpaperJournalTests testCorruptAndFutureJournalsAreNotSilentlyReplaced]' passed (0.001 seconds).
+Test Case '-[WallpaperJournalTests.WallpaperJournalTests testFailedWriteRetainsPreviousJournal]' started.
+Test Case '-[WallpaperJournalTests.WallpaperJournalTests testFailedWriteRetainsPreviousJournal]' passed (0.001 seconds).
+Test Case '-[WallpaperJournalTests.WallpaperJournalTests testJournalSurvivesRelaunchAndRecordRemoval]' started.
+Test Case '-[WallpaperJournalTests.WallpaperJournalTests testJournalSurvivesRelaunchAndRecordRemoval]' passed (0.001 seconds).
+Test Case '-[WallpaperJournalTests.WallpaperJournalTests testRestorationOwnershipIncludesImageOptions]' started.
+Test Case '-[WallpaperJournalTests.WallpaperJournalTests testRestorationOwnershipIncludesImageOptions]' passed (0.000 seconds).
+Test Suite 'WallpaperJournalTests' passed at 2026-12-11 18:12:23.804.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'WallpaperJournalPackageTests.xctest' passed at 2026-12-11 18:12:23.804.
+	 Executed 50 tests, with 0 failures (0 unexpected) in 0.404 (0.405) seconds
+Test Suite 'All tests' passed at 2026-12-11 18:12:23.804.
+	 Executed 50 tests, with 0 failures (0 unexpected) in 0.404 (0.406) seconds
+◇ Test run started.
+↳ Testing Library Version: 94 (arm64e-apple-macos13.0)
+✔ Test run with 0 tests passed after 0.001 seconds.
