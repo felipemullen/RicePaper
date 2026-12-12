@@ -1,6 +1,6 @@
 # RicePaper
 
-![Rice Paper Tray App](docs/rice-paper.webp)
+![Rice Paper Tray App](RicePaper/docs/rice-paper.webp)
 
 Interactive wallpaper scheduler and Word-of-The-Day assistant for japanese language learning.
 
@@ -24,15 +24,15 @@ The `RicePaper` original code is contained the legacy Xamarin app.
 
 ## Helpful Links
 
-- [Bug Reporting](/docs/bug-reporting.md)
-- [Changelog](/docs/changelog.md)
-- [FAQ](/docs/faq.md)
-- [Privacy Policy](/docs/privacy.md)
+- [Bug Reporting](RicePaper/docs/bug-reporting.md)
+- [Changelog](RicePaper/docs/changelog.md)
+- [FAQ](RicePaper/docs/faq.md)
+- [Privacy Policy](RicePaper/docs/privacy-policy.md)
 
 ### Features
 
 - Choose predetermined image sets or your own folder of images
-- Choose [custom word lists](#Custom-Lists)
+- Choose [custom word lists](#custom-lists)
 - Set image rotation schedule
 - Set word rotation schedule
 - Choose words at random or move through the list in order
@@ -51,7 +51,7 @@ The `RicePaper` original code is contained the legacy Xamarin app.
 - NLPT-1 Level Words
 - Heisig RTK Words
 - 6000 Most important words to know
-- Choose [your own list](#Custom-Lists) of words
+- Choose [your own list](#custom-lists) of words
 
 ### Custom Lists
 
