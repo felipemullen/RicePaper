@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private var windows: [NSWindow] = []
     private var statusItem: NSStatusItem!
     private let statusPopover = NSPopover()
+    private var missionControlTimer: Timer?
     private var observers: [NSObjectProtocol] = []
     private var workspaceObservers: [NSObjectProtocol] = []
     private let model = AppModel()
@@ -39,7 +40,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         statusItem.button?.toolTip = "Rice Paper"
         statusItem.button?.setAccessibilityLabel("Rice Paper")
         statusItem.button?.target = self
-        statusItem.button?.action = #selector(togglePopover)
+        statusItem.button?.action = #selector(statusItemClicked)
+        statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusPopover.behavior = .transient
         statusPopover.appearance = NSAppearance(named: .vibrantDark)
         statusPopover.delegate = self
@@ -74,6 +76,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             })
         }
         rebuildWindows()
+    }
+
+    func applicationDidResignActive(_ notification: Notification) {
+        statusPopover.performClose(nil)
     }
 
     private func buildMainMenu() {
@@ -142,6 +148,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         menu.addItem(item)
     }
 
+    @objc private func statusItemClicked() {
+        guard let event = NSApp.currentEvent else { return }
+        if event.type == .rightMouseUp || event.modifierFlags.contains(.control) {
+            showStatusContextMenu(event)
+        } else {
+            togglePopover()
+        }
+    }
+
+    private func showStatusContextMenu(_ event: NSEvent) {
+        guard let button = statusItem.button else { return }
+        statusPopover.performClose(nil)
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        addItem("Next word", action: #selector(nextWordFromMenu), to: menu)
+        addItem("Exclude current word", action: #selector(excludeCurrentWordFromMenu), to: menu)
+        let canChangeWord = model.ready && model.currentWord != nil
+        menu.items.forEach { $0.isEnabled = canChangeWord }
+        addItem("Excluded words…", action: #selector(showExclusions), to: menu)
+        menu.addItem(.separator())
+        addItem("Quick settings", action: #selector(showQuickSettings), to: menu)
+        addItem("Quit", action: #selector(quit), to: menu)
+        NSMenu.popUpContextMenu(menu, with: event, for: button)
+    }
+
+    @objc private func nextWordFromMenu() { model.nextWord() }
+
+    @objc private func excludeCurrentWordFromMenu() { model.excludeCurrent() }
+
+    @objc private func showQuickSettings() {
+        // Open after the context menu has finished tracking and released focus.
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, !self.statusPopover.isShown else { return }
+            self.togglePopover()
+        }
+    }
+
     @objc private func togglePopover() {
         guard let button = statusItem.button else { return }
         if statusPopover.isShown { statusPopover.performClose(nil); return }
@@ -158,7 +201,61 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         NSApp.activate(ignoringOtherApps: true)
         statusPopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         button.state = .on
-        statusPopover.contentViewController?.view.window?.makeKey()
+        if let window = statusPopover.contentViewController?.view.window {
+            // NSPopover.behavior controls outside clicks; its window needs a separate
+            // collection behavior to disappear during Mission Control.
+            window.collectionBehavior = [.transient, .ignoresCycle]
+            window.hidesOnDeactivate = true
+            window.makeKey()
+        }
+    }
+
+    func popoverDidShow(_ notification: Notification) {
+        missionControlTimer?.invalidate()
+        // Focus notifications can arrive only after Mission Control exits. Watch
+        // its visible Dock surfaces instead, and only while this popover is open.
+        let timer = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.dismissPopoverForMissionControl() }
+        }
+        timer.tolerance = 0.02
+        missionControlTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+        dismissPopoverForMissionControl()
+    }
+
+    private func dismissPopoverForMissionControl() {
+        guard statusPopover.isShown,
+              let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first,
+              let windowInfo = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] else { return }
+        let displayBounds = NSScreen.screens.compactMap { screen -> CGRect? in
+            guard let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else { return nil }
+            return CGDisplayBounds(number.uint32Value)
+        }
+        let missionControlVisible = windowInfo.contains { info in
+            guard (info[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == dock.processIdentifier,
+                  let layer = (info[kCGWindowLayer as String] as? NSNumber)?.intValue else { return false }
+            // Exposé uses layer 18. Newer macOS versions also use a display-sized
+            // layer-20 surface; the ordinary Dock occupies only part of a display.
+            if layer == 18 { return true }
+            guard layer == 20,
+                  let rawBounds = info[kCGWindowBounds as String] as? NSDictionary,
+                  let bounds = CGRect(dictionaryRepresentation: rawBounds as CFDictionary) else { return false }
+            return displayBounds.contains { display in
+                abs(bounds.minX - display.minX) <= 2 && abs(bounds.minY - display.minY) <= 2 &&
+                abs(bounds.width - display.width) <= 2 && abs(bounds.height - display.height) <= 2
+            }
+        }
+        guard missionControlVisible else { return }
+        // Remove the window immediately rather than animating over Mission Control.
+        let animated = statusPopover.animates
+        statusPopover.animates = false
+        statusPopover.close()
+        statusPopover.animates = animated
+    }
+
+    func popoverWillClose(_ notification: Notification) {
+        missionControlTimer?.invalidate()
+        missionControlTimer = nil
     }
 
     func popoverDidClose(_ notification: Notification) { statusItem.button?.state = .off }
@@ -242,7 +339,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         NSApp.activate(ignoringOtherApps: true)
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationName: "Rice Paper",
-            .applicationVersion: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0") +
+            .applicationVersion: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0") +
                 " (" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1") + ")",
             .credits: NSAttributedString(string: "Native Swift development build\nOriginal artwork and content by Felipe Mullen\nJMdict: Electronic Dictionary Research and Development Group · CC BY-SA 4.0\nDictionary attribution and license links are available in Rice Paper Help.")
         ])
@@ -263,6 +360,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     @objc private func quit() { statusPopover.performClose(nil); NSApp.terminate(nil) }
 
     func applicationWillTerminate(_ notification: Notification) {
+        missionControlTimer?.invalidate()
         windows.forEach { $0.close() }
         observers.forEach { NotificationCenter.default.removeObserver($0) }
         workspaceObservers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }

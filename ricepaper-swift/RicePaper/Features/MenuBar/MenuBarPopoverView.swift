@@ -12,7 +12,7 @@ struct MenuBarPopoverView: View {
     var showAbout: () -> Void
     var quit: () -> Void
 
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0" }
     private func textBinding<Value>(_ path: WritableKeyPath<TextPreferences, Value>) -> Binding<Value> {
         Binding(get: { model.state.text[keyPath: path] }, set: { value in model.update { $0.text[keyPath: path] = value } })
     }
@@ -102,14 +102,16 @@ struct MenuBarPopoverView: View {
                             Text("Random").tag(true)
                         }.labelsHidden().pickerStyle(RadioGroupPickerStyle()).disabled(!model.ready)
                     }
-                    compactSchedule("Image Change", schedule: imageFolder.schedule,
-                        enabled: imageFolder.canEditSchedule, configure: imageFolder.configureSchedule)
+                    if imageFolder.enabled {
+                        compactSchedule("Image Change", schedule: imageFolder.schedule,
+                            enabled: imageFolder.canEditSchedule, configure: imageFolder.configureSchedule)
+                    }
                     compactSchedule("Word Change", schedule: model.schedule,
                         enabled: model.ready, configure: model.configureSchedule)
                     if model.currentWord == nil && !model.loading {
                         detail { Button("No eligible words — manage exclusions…", action: showExclusions).font(.caption) }
                     }
-                    if let reason = imageFolder.automaticPauseReason {
+                    if imageFolder.enabled, let reason = imageFolder.automaticPauseReason {
                         detail { Text(reason).font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true) }
                     }
                 }.padding(.horizontal, 22).padding(.vertical, 14)
@@ -117,7 +119,9 @@ struct MenuBarPopoverView: View {
             Divider().padding(.horizontal, 22)
             HStack(spacing: 10) {
                 Button("Next Word") { model.nextWord() }.disabled(!model.ready || model.currentWord == nil)
-                Button("Next Image") { imageFolder.nextImage() }.disabled(!imageFolder.canAdvance)
+                if imageFolder.enabled {
+                    Button("Next Image") { imageFolder.nextImage() }.disabled(!imageFolder.canAdvance)
+                }
                 Spacer()
                 Menu {
                     Button("Settings…", action: openSettings)
